@@ -164,7 +164,10 @@ const getDaysLeftColor = (days: number) => {
   return 'text-green-600';
 };
 
-// Components
+
+//---------------------------------------------------- Components --------------------------------------------
+
+
 const Sidebar = ({ currentPage, onPageChange }: { currentPage: string; onPageChange: (page: string) => void }) => {
   const menuItems = [
     { id: 'dashboard', label: 'My Dashboard', icon: BarChart3 },
@@ -377,6 +380,10 @@ const RecentUploadCard = ({ upload }: { upload: any }) => {
   );
 };
 
+
+//-------------------------------------------------------- Dashboard page ---------------------------------------------
+
+
 const DashboardPage = () => {
   return (
     <div className="space-y-6">
@@ -513,26 +520,430 @@ const DashboardPage = () => {
   );
 };
 
-// Removed MyTasksPage component
+//------------------------------------------------------------  My Tasks Page  --------------------------------------------------
 
-// Main App Component
+
+
+const MyTasksPage = () => {
+  const [search, setSearch] = React.useState("");
+  const [statusFilter, setStatusFilter] = React.useState<string | null>(null);
+
+  const filteredTasks = myAssignedTasks.filter((task) => {
+    const matchesSearch = task.title.toLowerCase().includes(search.toLowerCase());
+    const matchesStatus = statusFilter ? task.status === statusFilter : true;
+    return matchesSearch && matchesStatus;
+  });
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <h2 className="text-2xl font-bold text-gray-900">My Tasks</h2>
+
+        <div className="flex flex-col sm:flex-row gap-2 items-start sm:items-center">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
+            <input
+              type="text"
+              placeholder="Search tasks..."
+              className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+          <select
+            className="border border-gray-300 rounded-lg py-2 px-3 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            value={statusFilter || ""}
+            onChange={(e) => setStatusFilter(e.target.value || null)}
+          >
+            <option value="">All Status</option>
+            <option value="TODO">TODO</option>
+            <option value="IN_PROGRESS">In Progress</option>
+            <option value="REVIEW">Review</option>
+            <option value="COMPLETED">Completed</option>
+            <option value="BLOCKED">Blocked</option>
+          </select>
+        </div>
+      </div>
+
+      <div className="grid gap-4">
+        {filteredTasks.length > 0 ? (
+          filteredTasks.map((task) => (
+            <TaskCard key={task.id} task={task} />
+          ))
+        ) : (
+          <p className="text-gray-500 text-center py-6">No tasks found.</p>
+        )}
+      </div>
+    </div>
+  );
+};
+
+
+
+//------------------------------------------------------------- My Projects Page  ----------------------------------------------
+
+
+
+
+
+const MyProjectsPage = () => {
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-2xl font-bold text-gray-900">My Projects</h2>
+        <p className="text-gray-600 mt-1">Overview of your assigned projects</p>
+      </div>
+
+      <div className="grid gap-4">
+        {myProjects.map((project) => {
+          const progress = (project.completedTasks / project.totalTasks) * 100;
+
+          return (
+            <div key={project.id} className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+              <div className="flex items-start justify-between mb-4">
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-900">{project.title}</h3>
+                  <p className="text-sm text-gray-600 mt-1">My Role: {project.role}</p>
+                </div>
+                <span className={`px-2 py-1 text-xs font-medium rounded-full ${getStatusColor(project.status)}`}>
+                  {project.status}
+                </span>
+              </div>
+
+              <div className="mb-4">
+                <div className="flex justify-between text-sm text-gray-600 mb-2">
+                  <span>Progress</span>
+                  <span>{Math.round(progress)}%</span>
+                </div>
+                <div className="w-full bg-gray-200 rounded-full h-2">
+                  <div
+                    className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                    style={{ width: `${progress}%` }}
+                  ></div>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between text-sm text-gray-600">
+                <div>
+                  <span className="font-medium text-gray-900">{project.myTasksCount}</span> my tasks
+                </div>
+                <div>
+                  <span className="font-medium text-gray-900">{project.completedTasks}</span>/{project.totalTasks} completed
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+
+
+
+//------------------------------------------------------------- My Files Page ----------------------------------------------
+
+
+
+
+
+
+const MyFilesPage = () => {
+  const [search, setSearch] = React.useState("");
+
+  const filteredUploads = recentUploads.filter((upload) =>
+    upload.filename.toLowerCase().includes(search.toLowerCase())
+  );
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <h2 className="text-2xl font-bold text-gray-900">My Files</h2>
+        <div className="relative w-full md:w-64">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
+          <input
+            type="text"
+            placeholder="Search files..."
+            className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg w-full focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
+      </div>
+
+      <div className="grid gap-4">
+        {filteredUploads.length > 0 ? (
+          filteredUploads.map((upload) => (
+            <div
+              key={upload.id}
+              className="flex items-center space-x-3 p-3 bg-white rounded-lg border border-gray-200 hover:shadow-sm transition-shadow"
+            >
+              <div className="p-2 bg-blue-100 rounded-lg">
+                <FileText className="text-blue-600" size={20} />
+              </div>
+              <div className="flex-1">
+                <p className="text-sm font-medium text-gray-900">{upload.filename}</p>
+                <p className="text-xs text-gray-600">{upload.project.title}</p>
+              </div>
+              <div className="text-right text-xs text-gray-500">
+                <p>{upload.size}</p>
+                <p>{formatDate(upload.createdAt)}</p>
+              </div>
+            </div>
+          ))
+        ) : (
+          <p className="text-gray-500 text-center py-6">No files found.</p>
+        )}
+      </div>
+    </div>
+  );
+};
+
+
+
+//------------------------------------------------------------- Calender Page ----------------------------------------------
+
+
+
+
+
+const CalendarPage = () => {
+  const [selectedDate, setSelectedDate] = React.useState(new Date());
+
+  // Filter tasks for the selected date
+  const tasksForDate = myAssignedTasks.filter(
+    (task) => task.deadline === selectedDate.toISOString().split('T')[0]
+  );
+
+  // Get current month info
+  const startOfMonth = new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1);
+  const endOfMonth = new Date(selectedDate.getFullYear(), selectedDate.getMonth() + 1, 0);
+
+  const daysArray = [];
+  for (let i = 1; i <= endOfMonth.getDate(); i++) {
+    daysArray.push(new Date(selectedDate.getFullYear(), selectedDate.getMonth(), i));
+  }
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-2xl font-bold text-gray-900">Calendar</h2>
+        <p className="text-gray-600 mt-1">View your tasks by date</p>
+      </div>
+
+      {/* Calendar Grid */}
+      <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+        <div className="grid grid-cols-7 gap-2 text-center mb-4 text-gray-600 font-medium">
+          {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((d) => (
+            <div key={d}>{d}</div>
+          ))}
+        </div>
+        <div className="grid grid-cols-7 gap-2 text-center">
+          {daysArray.map((day) => {
+            const isToday =
+              day.toDateString() === new Date().toDateString();
+            const hasTask = myAssignedTasks.some(
+              (task) => task.deadline === day.toISOString().split('T')[0]
+            );
+            return (
+              <div
+                key={day.toISOString()}
+                onClick={() => setSelectedDate(day)}
+                className={`p-2 rounded cursor-pointer border ${
+                  isToday ? 'bg-blue-100 border-blue-400 font-bold' : 'hover:bg-gray-100'
+                } ${hasTask ? 'ring-2 ring-green-400' : ''}`}
+              >
+                {day.getDate()}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Tasks for Selected Date */}
+      <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+        <h3 className="text-lg font-semibold mb-4">
+          Tasks on {selectedDate.toDateString()}
+        </h3>
+        {tasksForDate.length > 0 ? (
+          tasksForDate.map((task) => (
+            <div
+              key={task.id}
+              className="p-3 mb-3 border border-gray-200 rounded-lg hover:shadow-sm transition-shadow"
+            >
+              <h4 className="font-medium text-gray-900">{task.title}</h4>
+              <p className="text-sm text-gray-600">{task.project.title}</p>
+              {task.description && (
+                <p className="text-xs text-gray-500">{task.description}</p>
+              )}
+            </div>
+          ))
+        ) : (
+          <p className="text-gray-500">No tasks on this date.</p>
+        )}
+      </div>
+    </div>
+  );
+};
+
+
+
+
+
+//------------------------------------------------------------- Profile Page -----------------------------------------------
+
+
+
+
+const ProfilePage = () => {
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-2xl font-bold text-gray-900">Profile</h2>
+        <p className="text-gray-600 mt-1">Manage your personal information</p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Profile Card */}
+        <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 flex flex-col items-center">
+          <div className="w-24 h-24 bg-purple-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mb-4">
+            {mockContributor.name.split(" ").map(n => n[0]).join("")}
+          </div>
+          <h3 className="text-lg font-semibold text-gray-900">{mockContributor.name}</h3>
+          <p className="text-sm text-gray-500">{mockContributor.role}</p>
+          <p className="text-sm text-gray-500">{mockContributor.email}</p>
+
+          <button className="mt-4 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm">
+            Edit Profile
+          </button>
+        </div>
+
+        {/* Stats Card */}
+        <div className="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+            <h4 className="text-sm font-medium text-gray-500">Assigned Tasks</h4>
+            <p className="text-2xl font-bold text-gray-900 mt-2">{contributorStats.assignedTasks}</p>
+          </div>
+          <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+            <h4 className="text-sm font-medium text-gray-500">Completed Tasks</h4>
+            <p className="text-2xl font-bold text-gray-900 mt-2">{contributorStats.completedTasks}</p>
+          </div>
+          <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+            <h4 className="text-sm font-medium text-gray-500">My Projects</h4>
+            <p className="text-2xl font-bold text-gray-900 mt-2">{contributorStats.myProjects}</p>
+          </div>
+          <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+            <h4 className="text-sm font-medium text-gray-500">This Week Completed</h4>
+            <p className="text-2xl font-bold text-gray-900 mt-2">{contributorStats.thisWeekCompleted}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+
+
+//------------------------------------------------------------- Settings Page ---------------------------------------------
+
+
+
+
+const SettingsPage = () => {
+  const [notifications, setNotifications] = React.useState({
+    email: true,
+    push: false,
+  });
+
+  const handleToggle = (type: 'email' | 'push') => {
+    setNotifications(prev => ({ ...prev, [type]: !prev[type] }));
+  };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-2xl font-bold text-gray-900">Settings</h2>
+        <p className="text-gray-600 mt-1">Manage your account and preferences</p>
+      </div>
+
+      {/* Account Settings */}
+      <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 space-y-4">
+        <h3 className="text-lg font-semibold text-gray-900">Account Settings</h3>
+        <div className="flex flex-col gap-4">
+          <div className="flex justify-between items-center">
+            <span>Change Password</span>
+            <button className="text-blue-600 hover:text-blue-800 text-sm font-medium">Update</button>
+          </div>
+          <div className="flex justify-between items-center">
+            <span>Manage Email</span>
+            <button className="text-blue-600 hover:text-blue-800 text-sm font-medium">Edit</button>
+          </div>
+        </div>
+      </div>
+
+      {/* Notification Settings */}
+      <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 space-y-4">
+        <h3 className="text-lg font-semibold text-gray-900">Notification Settings</h3>
+        <div className="flex flex-col gap-3">
+          <label className="flex items-center justify-between">
+            <span>Email Notifications</span>
+            <input 
+              type="checkbox" 
+              checked={notifications.email} 
+              onChange={() => handleToggle('email')}
+              className="w-5 h-5 accent-blue-600"
+            />
+          </label>
+          <label className="flex items-center justify-between">
+            <span>Push Notifications</span>
+            <input 
+              type="checkbox" 
+              checked={notifications.push} 
+              onChange={() => handleToggle('push')}
+              className="w-5 h-5 accent-blue-600"
+            />
+          </label>
+        </div>
+      </div>
+
+      {/* Danger Zone */}
+      <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 space-y-4">
+        <h3 className="text-lg font-semibold text-red-600">Danger Zone</h3>
+        <div className="flex justify-between items-center">
+          <span>Delete Account</span>
+          <button className="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-700 text-sm">Delete</button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+
+
+
+//-------------------------------------------------------------  Main App Component  -------------------------------------------
+
+
+
+
 export default function ContributorDashboard() {
   const [currentPage, setCurrentPage] = useState('dashboard');
 
   const renderPage = () => {
     switch (currentPage) {
       case 'my-tasks':
-        return <div className="text-gray-600">My Tasks page - Coming soon</div>;
+        return <MyTasksPage />;
       case 'my-projects':
-        return <div className="text-gray-600">My Projects page - Coming soon</div>;
+        return <MyProjectsPage />;
       case 'my-uploads':
-        return <div className="text-gray-600">My Files page - Coming soon</div>;
+        return <MyFilesPage/>;
       case 'calendar':
-        return <div className="text-gray-600">Calendar page - Coming soon</div>;
+        return <CalendarPage/>;
       case 'profile':
-        return <div className="text-gray-600">Profile page - Coming soon</div>;
+        return <ProfilePage/>;
       case 'settings':
-        return <div className="text-gray-600">Settings page - Coming soon</div>;
+        return <SettingsPage/>;
       default:
         return <DashboardPage />;
     }
